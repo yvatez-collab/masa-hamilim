@@ -101,10 +101,15 @@ a.back{color:#fff;text-align:center;font-size:16px}
         <div class="row"><button class="btn" id="xiLoad">🔑 חיבור וטעינת קולות</button></div>
         <label>קול</label><select id="xiVoice"><option value="">קודם לוחצים "חיבור וטעינת קולות"</option></select>
         <label>מודל</label><select id="xiModel">
-          <option value="eleven_v3">Eleven v3 (מומלץ לעברית)</option>
+          <option value="eleven_v4">Eleven v4 (החדש ביותר)</option>
+          <option value="eleven_v3">Eleven v3</option>
           <option value="eleven_multilingual_v2">Multilingual v2</option>
           <option value="eleven_flash_v2_5">Flash v2.5 (מהיר וזול)</option>
         </select>
+        <div class="two" style="display:flex;gap:8px">
+          <div style="flex:1"><label>Stability: <span id="xiStabV"></span></label><input type="range" id="xiStab" min="0" max="1" step="0.05" style="width:100%"></div>
+          <div style="flex:1"><label>Similarity: <span id="xiSimV"></span></label><input type="range" id="xiSim" min="0" max="1" step="0.05" style="width:100%"></div>
+        </div>
         <div class="row">
           <button class="btn" id="xiOne">🔊 ניסיון על המילה שמוצגת</button>
           <button class="btn go" id="xiAll">✨ יצירה לכל המילים והמשפטים</button>
@@ -450,14 +455,21 @@ let sayAs = {}; try { sayAs = JSON.parse(localStorage.getItem(SAYAS_KEY)) || {};
 function saveXi() { try { localStorage.setItem(XI_KEY, JSON.stringify(xi)); } catch (e) {} }
 $("#xiKey").value = xi.key || "";
 if (xi.model) $("#xiModel").value = xi.model;
+if (typeof xi.stab !== "number") xi.stab = 0.5;
+if (typeof xi.sim !== "number") xi.sim = 0.75;
+$("#xiStab").value = xi.stab; $("#xiStabV").textContent = xi.stab;
+$("#xiSim").value = xi.sim; $("#xiSimV").textContent = xi.sim;
+$("#xiStab").oninput = e => { xi.stab = +e.target.value; $("#xiStabV").textContent = xi.stab; saveXi(); };
+$("#xiSim").oninput = e => { xi.sim = +e.target.value; $("#xiSimV").textContent = xi.sim; saveXi(); };
 if (xi.key) { $("#aiBox").open = false; }
 if (xi.voices) fillVoices(xi.voices);
 $("#xiModel").onchange = () => { xi.model = $("#xiModel").value; saveXi(); };
 $("#xiVoice").onchange = () => { xi.voice = $("#xiVoice").value; saveXi(); };
 $("#sayAs").onchange = () => { const k = items[cur].k, v = $("#sayAs").value.trim(); if (v) sayAs[k] = v; else delete sayAs[k]; try { localStorage.setItem(SAYAS_KEY, JSON.stringify(sayAs)); } catch (e) {} };
 function fillVoices(vs) {
-  const lab = v => { const l = v.labels || {}; return [l.gender === "female" ? "👩" : l.gender === "male" ? "👨" : "", v.name, [l.age, l.accent, l.description].filter(Boolean).join(", ")].filter(Boolean).join(" "); };
-  vs = vs.slice().sort((a, b) => ((b.labels || {}).gender === "female") - ((a.labels || {}).gender === "female"));
+  const lab = v => { const l = v.labels || {}; return [v.category === "cloned" || v.category === "professional" || v.category === "generated" ? "⭐ הקול שלי:" : "", l.gender === "female" ? "👩" : l.gender === "male" ? "👨" : "", v.name, [l.age, l.accent, l.description].filter(Boolean).join(", ")].filter(Boolean).join(" "); };
+  const rank = v => (v.category === "cloned" || v.category === "generated" || v.category === "professional" ? 2 : 0) + ((v.labels || {}).gender === "female" ? 1 : 0);
+  vs = vs.slice().sort((a, b) => rank(b) - rank(a));
   $("#xiVoice").innerHTML = vs.map(v => `<option value="${esc(v.voice_id)}" ${v.voice_id === xi.voice ? "selected" : ""}>${esc(lab(v))}</option>`).join("");
   if (!xi.voice && vs[0]) { xi.voice = vs[0].voice_id; saveXi(); }
 }
@@ -470,7 +482,7 @@ $("#xiLoad").onclick = async () => {
     if (r.status === 401) throw new Error("המפתח לא תקין. בדקי שהעתקת אותו במלואו.");
     if (!r.ok) throw new Error("שגיאה " + r.status);
     const j = await r.json();
-    xi.voices = (j.voices || []).map(v => ({ voice_id: v.voice_id, name: v.name, labels: v.labels || {} })); saveXi();
+    xi.voices = (j.voices || []).map(v => ({ voice_id: v.voice_id, name: v.name, labels: v.labels || {}, category: v.category || "" })); saveXi();
     fillVoices(xi.voices);
     $("#xiStatus").textContent = "✓ מחובר! נמצאו " + xi.voices.length + " קולות. בחרי קול ולחצי \"ניסיון\".";
   } catch (e) { $("#xiStatus").textContent = "⚠️ " + (e.message === "Failed to fetch" ? "לא הצלחתי להתחבר ל-ElevenLabs. בדקי אינטרנט, או השתמשי בייבוא קבצים." : e.message); }
@@ -481,7 +493,7 @@ async function xiGenerate(it) {
   if (!/[.!?]$/.test(text)) text += ".";
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(xi.voice)}?output_format=mp3_44100_128`, {
     method: "POST", headers: { "xi-api-key": xi.key, "Content-Type": "application/json", "Accept": "audio/mpeg" },
-    body: JSON.stringify({ text, model_id: $("#xiModel").value, language_code: "he" })
+    body: JSON.stringify({ text, model_id: $("#xiModel").value, language_code: "he", voice_settings: { stability: xi.stab, similarity_boost: xi.sim } })
   });
   if (!r.ok) {
     let msg = "שגיאה " + r.status;
