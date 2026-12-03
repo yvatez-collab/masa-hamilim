@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🛠️ ניהול – מסע המילים</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Fredoka','Varela Round',Arial,sans-serif;background:linear-gradient(180deg,#1b1340 0%,#2a1d6b 60%,#3b2a92 100%);background-attachment:fixed;min-height:100vh;color:#24184f}
+.wrap{max-width:680px;margin:0 auto;padding:14px 12px 60px;display:flex;flex-direction:column;gap:14px}
+h1{color:#7CFF6B;text-align:center;margin:6px 0 0;text-shadow:0 0 14px rgba(124,255,107,.5)}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tab{font-family:inherit;border:2px solid #4FD1FF;background:rgba(14,9,40,.6);color:#fff;border-radius:999px;padding:8px 16px;font-size:17px;cursor:pointer}
+.tab.on{background:#4FD1FF;color:#1b1340;font-weight:700}
+.box{background:#fff;border-radius:22px;padding:16px;box-shadow:0 6px 0 rgba(10,6,30,.6)}
+.box h2{margin:0 0 10px;font-size:21px;color:#5b4bb0}
+.small{font-size:14px;color:#777;line-height:1.6}
+.banner{background:#fff3b0;border:2px solid #FFD93D;border-radius:16px;padding:12px;font-size:16px;line-height:1.6}
+.banner.ok{background:#e6ffdf;border-color:#7CFF6B}
+.list{border:2px solid #e3dcfb;border-radius:16px;padding:12px;margin-bottom:10px}
+.list .lt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.list .lt b{font-size:19px}
+.list .lt span{color:#888;font-size:14px}
+.list .ws{margin-top:8px;font-size:16px;color:#444;line-height:1.7}
+.list.new{border-color:#7CFF6B;background:#f6fff3}
+.btn{font-family:inherit;border:none;border-radius:14px;padding:10px 16px;font-size:17px;font-weight:600;cursor:pointer;background:#efeaff;color:#24184f;box-shadow:0 3px 0 #c9c0f0}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c9c0f0}
+.btn:disabled{opacity:.45}
+.btn.go{background:linear-gradient(180deg,#a4ff95,#5ee04d);color:#14320f;box-shadow:0 4px 0 #2f9a22}
+.btn.big{font-size:21px;padding:13px 24px}
+.btn.sm{font-size:14px;padding:6px 10px}
+.btn.danger{background:#ffe1e1;color:#b11;box-shadow:0 3px 0 #f3b0b0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.form{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.form input,.form textarea{font-family:inherit;font-size:18px;border:2px solid #c9c0f0;border-radius:12px;padding:8px 10px;width:100%;direction:rtl}
+.form .two{display:flex;gap:8px}
+.form label{font-size:15px;color:#5b4bb0}
+.prog{height:16px;background:#eee;border-radius:99px;overflow:hidden}
+.prog div{height:100%;background:linear-gradient(90deg,#7CFF6B,#3DDC97);width:0;transition:.3s}
+.progtxt{text-align:center;font-size:16px;margin-top:6px}
+.studio{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.cat{font-size:14px;color:#fff;background:#5b4bb0;border-radius:99px;padding:3px 14px}
+.item{font-size:clamp(38px,11vw,66px);font-weight:700;padding:6px 22px;background:#f1efff;border-radius:20px;min-height:1.3em;line-height:1.3}
+.item.done{background:#e6ffdf}
+.rec{width:124px;height:124px;border-radius:50%;border:none;font-size:50px;color:#fff;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ffc078,#ff6a2b);box-shadow:0 7px 0 #b8400f;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.rec span{font-size:15px;margin-top:6px}
+.rec.on{background:radial-gradient(circle at 35% 30%,#ff7070,#d00);animation:pulse .8s infinite}
+.status{font-size:17px;min-height:24px}
+.chips h3{margin:12px 0 6px;font-size:16px;color:#5b4bb0}
+.chipwrap{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid #e3d8fb;background:#fff;border-radius:12px;padding:5px 9px;font-size:16px;cursor:pointer;font-family:inherit;color:#24184f}
+.chip.done{background:#7CFF6B;border-color:#7CFF6B;color:#14320f}
+.chip.site{background:#d9f7ff;border-color:#4FD1FF}
+.chip.cur{border-color:#ff6a2b;box-shadow:0 0 0 2px #ffc078}
+.legend{font-size:13px;color:#777;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:middle;margin:0 4px 0 2px}
+.chk{display:flex;gap:6px;align-items:center;font-size:15px;justify-content:center}
+ol{padding-inline-start:22px;margin:6px 0;line-height:1.8;font-size:16px}
+a.back{color:#fff;text-align:center;font-size:16px}
+.hidden{display:none!important}
+.ai{border:2px solid #B57BFF;border-radius:16px;padding:12px;margin:12px 0;background:#faf7ff}
+.ai summary{font-size:18px;font-weight:700;color:#5b4bb0;cursor:pointer}
+.ai .form select{font-family:inherit;font-size:16px;border:2px solid #c9c0f0;border-radius:12px;padding:8px;width:100%}
+.say{display:flex;gap:6px;align-items:center;width:100%;max-width:420px}
+.say input{flex:1;font-family:inherit;font-size:17px;border:2px solid #c9c0f0;border-radius:12px;padding:6px 10px;direction:rtl}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛠️ ניהול מסע המילים</h1>
+  <div id="banner"></div>
+  <div class="tabs">
+    <button class="tab on" data-t="lists">📚 1. רשימות</button>
+    <button class="tab" data-t="rec">🎙️ 2. הקלטות</button>
+    <button class="tab" data-t="pub">🚀 3. עדכון האתר</button>
+  </div>
+
+  <!-- lists -->
+  <div class="box" id="t-lists">
+    <h2>📚 רשימות המילים</h2>
+    <div class="small">כל רשימה היא פרק במפה, וכל 5 מילים הן שלב. כשמוסיפים רשימה חדשה, ההתקדמות ברשימות הקודמות נשמרת, והשלב הראשון שלה נפתח מיד.</div>
+    <div class="row" style="margin:12px 0"><button class="btn go big" id="addList">➕ רשימה חדשה</button></div>
+    <div id="formSlot"></div>
+    <div id="listsBox"></div>
+  </div>
+
+  <!-- recording -->
+  <div class="box hidden" id="t-rec">
+    <h2>🎙️ הקלטות</h2>
+    <div class="small">לוחצים 🎙️, אומרים את המילה פעם אחת, ברור ובקצב רגוע, ולוחצים שוב לעצירה. ההקלטה מושמעת מיד. אם היא טובה לוחצים "הבא", אם לא, מקליטים שוב. השקט בהתחלה ובסוף נחתך לבד. במחשב: רווח = הקלטה/עצירה, חץ שמאלה = הבא.</div>
+    <div style="margin:12px 0"><div class="prog"><div id="progBar"></div></div><div class="progtxt" id="progTxt"></div></div>
+    <details class="ai" id="aiBox">
+      <summary>🤖 קול מקצועי מ-ElevenLabs (יצירה אוטומטית)</summary>
+      <div class="form">
+        <div class="small">1. ב-elevenlabs.io: לוחצים על השם שלכם למטה משמאל ← <b>API Keys</b> ← <b>Create API Key</b>, ומעתיקים את המפתח.<br>
+        2. מדביקים אותו כאן. המפתח נשמר רק בדפדפן הזה, ולא נכנס לקבצים של האתר. ⚠️ לא לשתף אותו עם אף אחד, הוא כמו סיסמה.</div>
+        <label>מפתח API</label><input id="xiKey" type="password" autocomplete="off" placeholder="sk_...">
+        <div class="row"><button class="btn" id="xiLoad">🔑 חיבור וטעינת קולות</button></div>
+        <label>קול</label><select id="xiVoice"><option value="">קודם לוחצים "חיבור וטעינת קולות"</option></select>
+        <label>מודל</label><select id="xiModel">
+          <option value="eleven_v3">Eleven v3 (מומלץ לעברית)</option>
+          <option value="eleven_multilingual_v2">Multilingual v2</option>
+          <option value="eleven_flash_v2_5">Flash v2.5 (מהיר וזול)</option>
+        </select>
+        <div class="row">
+          <button class="btn" id="xiOne">🔊 ניסיון על המילה שמוצגת</button>
+          <button class="btn go" id="xiAll">✨ יצירה לכל המילים והמשפטים</button>
+          <button class="btn danger hidden" id="xiStop">⏹️ עצירה</button>
+        </div>
+        <div class="status" id="xiStatus"></div>
+        <div class="small">💡 אם מילה נשמעת לא נכון (למשל "סֵפֶר" במקום "סַפָּר"), כותבים אותה עם ניקוד בשדה "איך להקריא" שמתחת למילה, ולוחצים 🤖 כדי ליצור אותה מחדש.</div>
+      </div>
+    </details>
+    <details class="ai">
+      <summary>📂 ייבוא קבצי שמע מהמחשב</summary>
+      <div class="form">
+        <div class="small">אם הורדתם קבצי שמע (mp3, wav ועוד) מ-ElevenLabs או מכל מקום אחר: <b>שם כל קובץ צריך להיות המילה עצמה</b>, למשל <b>לפעמים.mp3</b>. אפשר לבחור הרבה קבצים בבת אחת. כדי לייבא קובץ למילה שמוצגת כרגע, בלי קשר לשם שלו, משתמשים בכפתור 📂 שמתחת למילה.</div>
+        <input type="file" id="impFiles" accept="audio/*" multiple>
+        <div class="status" id="impStatus"></div>
+      </div>
+    </details>
+    <label class="chk"><input type="checkbox" id="onlyMissing" checked> להציג רק מה שעוד אין לו הקלטה</label>
+    <div class="studio" style="margin-top:10px">
+      <div class="cat" id="cat"></div>
+      <div class="item" id="item"></div>
+      <div class="say"><input id="sayAs" placeholder="איך להקריא (אפשר עם ניקוד)"><button class="btn sm" id="xiThis" title="יצירה ב-ElevenLabs">🤖</button><button class="btn sm" id="impThis" title="ייבוא קובץ למילה הזו">📂</button><input type="file" id="impOne" accept="audio/*" class="hidden"></div>
+      <button class="rec" id="recBtn">🎙️<span>הקלטה</span></button>
+      <div class="status" id="status"></div>
+      <div class="row">
+        <button class="btn" id="prevBtn">➡ הקודם</button>
+        <button class="btn" id="playBtn" disabled>▶️ שמיעה</button>
+        <button class="btn go" id="nextBtn">הבא ⬅</button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="legend"><i style="background:#d9f7ff;border:1px solid #4FD1FF"></i>כבר באתר <i style="background:#7CFF6B"></i>הוקלט עכשיו (עוד לא באתר) <i style="background:#fff;border:1px solid #e3d8fb"></i>אין הקלטה</div>
+  </div>
+
+  <!-- publish -->
+  <div class="box hidden" id="t-pub">
+    <h2>🚀 עדכון האתר</h2>
+    <div class="small">כאן מורידים חבילה אחת שמכילה את כל המשחק המעודכן: הקבצים, הרשימות וכל ההקלטות (גם הישנות וגם החדשות).</div>
+    <div id="pubSummary" style="margin:10px 0;font-size:16px;line-height:1.7"></div>
+    <div class="row"><button class="btn go big" id="dlBtn">⬇️ הורדת עדכון לאתר</button></div>
+    <div class="status" id="dlStatus" style="text-align:center;margin-top:8px"></div>
+    <p style="font-size:16px;margin-bottom:0"><b>אחרי ההורדה, מעלים ל-GitHub:</b></p>
+    <ol>
+      <li>במחשב: קליק ימני על <b>masa-hamilim-update.zip</b> ← <b>"חלץ הכל"</b> ← <b>"חלץ"</b>, ונכנסים לתיקייה <b>masa-hamilim</b> שנוצרה.</li>
+      <li><b>הקבצים הרגילים:</b> מסמנים את כל הקבצים <b>חוץ מהתיקייה audio</b> (לחיצה עם Ctrl על כל קובץ). ב-GitHub, בדף הראשי של המאגר: <b>Add file ← Upload files</b> ← גוררים ← <b>Commit changes</b>.</li>
+      <li><b>ההקלטות:</b> ב-GitHub נכנסים לתיקייה <b>audio</b> ← <b>Add file ← Upload files</b>. במחשב נכנסים לתוך התיקייה audio, מסמנים הכול (<b>Ctrl+A</b>) וגוררים ← מחכים שכל הקבצים יופיעו ← <b>Commit changes</b>.</li>
+      <li>אחרי 2–3 דקות המשחק מתעדכן. קבצים עם אותו שם מוחלפים אוטומטית, אין צורך למחוק כלום.</li>
+    </ol>
+    <div class="small">💡 ההתקדמות של האחיינית נשמרת בטלפון שלה ולא תימחק בעדכון.</div>
+  </div>
+
+  <a class="back" href="./">⬅ חזרה למשחק</a>
+</div>
+
+<script src="words.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SITE_LISTS = JSON.parse(JSON.stringify(WORD_LISTS));
+const DRAFT_KEY = "wordQuest_listsDraft";
+
+/* ---------- draft lists ---------- */
+let lists;
+try { lists = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) {}
+if (!Array.isArray(lists)) lists = JSON.parse(JSON.stringify(SITE_LISTS));
+function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(lists)); } catch (e) {} }
+function listsChanged() { return JSON.stringify(lists) !== JSON.stringify(SITE_LISTS); }
+function parseWords(txt) {
+  const out = [];
+  txt.split(/[\n,،]+/).forEach(line => {
+    const w = line.replace(/^\s*(\d+\s*[.)\-–]\s*|[-•*·]\s*)/, "").replace(/\s+/g, " ").trim();
+    if (w && !out.includes(w)) out.push(w);
+  });
+  return out;
+}
+function today() { const d = new Date(); return d.getDate() + "/" + (d.getMonth() + 1); }
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.t));
+function showTab(t) {
+  if (recording) return;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.dataset.t === t));
+  ["lists", "rec", "pub"].forEach(x => $("#t-" + x).classList.toggle("hidden", x !== t));
+  if (t === "rec") { buildItems(); renderRec(); }
+  if (t === "pub") renderPub();
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- banner ---------- */
+function renderBanner() {
+  const nNew = Object.keys(recs).filter(k => needed().has(k) && !siteRec.has(k)).length;
+  const changed = listsChanged();
+  if (!changed && !nNew) { $("#banner").innerHTML = ""; return; }
+  const parts = [];
+  if (changed) parts.push("יש שינויים ברשימות");
+  if (nNew) parts.push(nNew + " הקלטות חדשות");
+  $("#banner").innerHTML = `<div class="banner">⚠️ ${parts.join(" ו-")} שעוד לא עלו לאתר. כשמסיימים, עוברים ל-<b>"3. עדכון האתר"</b>.
+    ${changed ? `<div class="row" style="margin-top:6px"><button class="btn sm" id="undoAll">ביטול השינויים ברשימות</button></div>` : ""}</div>`;
+  const u = $("#undoAll");
+  if (u) u.onclick = () => { if (confirm("לבטל את כל השינויים ברשימות ולחזור למה שיש באתר?")) { lists = JSON.parse(JSON.stringify(SITE_LISTS)); saveDraft(); renderLists(); renderBanner(); } };
+}
+
+/* ---------- lists UI ---------- */
+function renderLists() {
+  $("#listsBox").innerHTML = lists.slice().reverse().map(l => {
+    const isNew = !SITE_LISTS.find(x => x.id === l.id);
+    const lv = Math.ceil(l.words.length / WORDS_PER_LEVEL);
+    return `<div class="list ${isNew ? "new" : ""}" data-id="${l.id}">
+      <div class="lt"><div><b>${esc(l.title)}</b> <span>${esc(l.date || "")}</span> ${isNew ? '<span style="color:#2f9a22">• חדשה</span>' : ""}</div>
+      <div class="row"><span>${l.words.length} מילים · ${lv} שלבים</span>
+      <button class="btn sm" data-act="edit">✏️ עריכה</button><button class="btn sm danger" data-act="del">🗑️</button></div></div>
+      <div class="ws">${l.words.map(esc).join(" · ")}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".list [data-act]").forEach(b => b.onclick = () => {
+    const id = b.closest(".list").dataset.id, l = lists.find(x => x.id === id);
+    if (b.dataset.act === "edit") openForm(l);
+    else if (confirm(`למחוק את "${l.title}"? (המפלצות של הרשימה הזו ייעלמו מהמפה)`)) { lists = lists.filter(x => x.id !== id); saveDraft(); renderLists(); renderBanner(); }
+  });
+  renderBanner();
+}
+function openForm(l) {
+  const isNew = !l;
+  const n = lists.length + 1;
+  l = l || { id: "l" + Date.now().toString(36), title: "רשימה " + n, date: today(), words: [] };
+  $("#formSlot").innerHTML = `<div class="list new"><b>${isNew ? "➕ רשימה חדשה" : "✏️ עריכת " + esc(l.title)}</b>
+    <div class="form">
+      <div class="two"><div style="flex:2"><label>שם הרשימה</label><input id="fTitle" value="${esc(l.title)}"></div>
+      <div style="flex:1"><label>תאריך</label><input id="fDate" value="${esc(l.date || "")}"></div></div>
+      <label>המילים: מילה בכל שורה (אפשר להדביק רשימה ממוספרת, המספרים יוסרו לבד)</label>
+      <textarea id="fWords" rows="8">${esc(l.words.join("\n"))}</textarea>
+      <div class="small" id="fInfo"></div>
+      <div class="row"><button class="btn go" id="fSave">שמירה</button><button class="btn" id="fCancel">ביטול</button></div>
+    </div></div>`;
+  const info = () => { const w = parseWords($("#fWords").value); $("#fInfo").textContent = w.length + " מילים = " + Math.ceil(w.length / WORDS_PER_LEVEL) + " שלבים"; };
+  $("#fWords").oninput = info; info();
+  $("#fCancel").onclick = () => { $("#formSlot").innerHTML = ""; };
+  $("#fSave").onclick = () => {
+    const w = parseWords($("#fWords").value);
+    if (!w.length) { alert("צריך לפחות מילה אחת"); return; }
+    const obj = { id: l.id, title: $("#fTitle").value.trim() || l.title, date: $("#fDate").value.trim(), words: w };
+    const i = lists.findIndex(x => x.id === l.id);
+    if (i >= 0) lists[i] = obj; else lists.push(obj);
+    saveDraft(); $("#formSlot").innerHTML = ""; renderLists();
+    if (confirm("נשמר ✓\nלעבור עכשיו להקלטת המילים?")) showTab("rec");
+  };
+  $("#formSlot").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => $("#fWords").focus(), 300);
+}
+$("#addList").onclick = () => openForm(null);
+
+/* ---------- recordings: site + local ---------- */
+let siteRec = new Set();
+const recs = {}; // key -> wav Blob recorded here
+let db = null;
+function openDB() {
+  return new Promise(res => {
+    try { const r = indexedDB.open("wordQuestRecordings", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("recs");
+      r.onsuccess = () => { db = r.result; res(); }; r.onerror = () => res();
+    } catch (e) { res(); }
+  });
+}
+function dbPut(k, blob) { if (db) try { db.transaction("recs", "readwrite").objectStore("recs").put(blob, k); } catch (e) {} }
+function dbLoadAll() {
+  return new Promise(res => {
+    if (!db) return res();
+    try { const req = db.transaction("recs").objectStore("recs").openCursor();
+      req.onsuccess = () => { const c = req.result; if (c) { recs[c.key] = c.value; c.continue(); } else res(); };
+      req.onerror = () => res();
+    } catch (e) { res(); }
+  });
+}
+let items = [], cur = 0;
+function needed() { const s = new Set(); items.forEach(x => s.add(x.k)); if (!items.length) { allItems().forEach(x => s.add(x.k)); } return s; }
+function allItems() {
+  const out = [], seen = new Set();
+  lists.forEach(l => l.words.forEach(w => { const k = audioKey(w); if (!seen.has(k)) { seen.add(k); out.push({ t: w, k, cat: l.title }); } }));
+  allPhrases().forEach(t => { const k = audioKey(t); if (!seen.has(k)) { seen.add(k); out.push({ t, k, cat: "משפטי עידוד" }); } });
+  return out;
+}
+function hasRec(k) { return !!recs[k] || siteRec.has(k); }
+function buildItems() {
+  const all = allItems(), only = $("#onlyMissing").checked;
+  const keep = items[cur] && items[cur].k;
+  items = only ? all.filter(x => !siteRec.has(x.k)) : all;
+  if (!items.length) items = all;
+  let i = items.findIndex(x => x.k === keep);
+  if (i < 0) i = items.findIndex(x => !hasRec(x.k));
+  cur = i >= 0 ? i : 0;
+}
+$("#onlyMissing").onchange = () => { buildItems(); renderRec(); };
+function renderRec() {
+  const it = items[cur];
+  if (!it) return;
+  $("#cat").textContent = it.cat + " · " + (cur + 1) + "/" + items.length;
+  $("#item").textContent = it.t;
+  $("#sayAs").value = sayAs[it.k] || "";
+  $("#item").classList.toggle("done", hasRec(it.k));
+  $("#playBtn").disabled = !hasRec(it.k);
+  $("#prevBtn").disabled = cur === 0;
+  $("#nextBtn").disabled = cur === items.length - 1;
+  if (!recording) $("#status").textContent = recs[it.k] ? "✓ הוקלט. אפשר לשמוע או להקליט מחדש" : siteRec.has(it.k) ? "✓ כבר יש הקלטה באתר. אפשר להקליט מחדש אם רוצים" : "";
+  const groups = {};
+  items.forEach((x, i) => { (groups[x.cat] = groups[x.cat] || []).push([x, i]); });
+  $("#chips").innerHTML = Object.keys(groups).map(g => `<h3>${esc(g)}</h3><div class="chipwrap">${groups[g].map(([x, i]) =>
+    `<button class="chip ${recs[x.k] ? "done" : siteRec.has(x.k) ? "site" : ""} ${i === cur ? "cur" : ""}" data-i="${i}">${esc(x.t)}</button>`).join("")}</div>`).join("");
+  document.querySelectorAll(".chip").forEach(b => b.onclick = () => { if (recording) return; cur = +b.dataset.i; renderRec(); $("#item").scrollIntoView({ behavior: "smooth", block: "center" }); });
+  const all = allItems(), n = all.filter(x => hasRec(x.k)).length;
+  $("#progBar").style.width = (n / all.length * 100) + "%";
+  $("#progTxt").textContent = `יש הקלטה ל-${n} מתוך ${all.length} (מילים ומשפטי עידוד)`;
+  renderBanner();
+}
+$("#prevBtn").onclick = () => { if (recording || cur === 0) return; cur--; renderRec(); };
+$("#nextBtn").onclick = () => { if (recording || cur >= items.length - 1) return; cur++; renderRec(); };
+$("#playBtn").onclick = () => play(items[cur].k);
+
+let AC = null;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
+function decode(ab) { return new Promise((ok, bad) => ac().decodeAudioData(ab, ok, bad)); }
+let curSrc = null;
+async function play(k) {
+  let ab;
+  if (recs[k]) ab = await recs[k].arrayBuffer();
+  else if (siteRec.has(k)) { const r = await fetch("audio/" + k + ".wav"); if (!r.ok) return; ab = await r.arrayBuffer(); }
+  else return;
+  const buf = await decode(ab);
+  if (curSrc) try { curSrc.stop(); } catch (e) {}
+  const s = ac().createBufferSource(); s.buffer = buf; s.connect(ac().destination); s.start(); curSrc = s;
+}
+
+let stream = null, mr = null, chunks = [], recording = false, starting = false, stopTimer = null;
+async function startRec() {
+  if (starting || recording) return;
+  starting = true; ac();
+  try {
+    try { if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch (e) { $("#status").textContent = "⚠️ אין גישה למיקרופון. צריך לאשר גישה למיקרופון בדפדפן."; return; }
+    chunks = [];
+    try { mr = new MediaRecorder(stream); } catch (e) { $("#status").textContent = "⚠️ הדפדפן לא תומך בהקלטה. נסו Chrome."; return; }
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = onStop;
+    mr.start(); recording = true;
+    $("#recBtn").classList.add("on"); $("#recBtn").innerHTML = "⏹️<span>עצירה</span>";
+    $("#status").textContent = "🔴 מקליטים... אמרי את המילה";
+    stopTimer = setTimeout(stopRec, 5000);
+  } finally { starting = false; }
+}
+function stopRec() { clearTimeout(stopTimer); if (mr && mr.state !== "inactive") mr.stop(); }
+async function onStop() {
+  recording = false;
+  $("#recBtn").classList.remove("on"); $("#recBtn").innerHTML = "🎙️<span>הקלטה</span>";
+  $("#status").textContent = "⏳ מעבד...";
+  try {
+    const blob = new Blob(chunks, { type: (mr && mr.mimeType) || "audio/webm" });
+    const wav = await processToWav(await decode(await blob.arrayBuffer()));
+    if (!wav) { $("#status").textContent = "🙉 לא נשמע כלום. נסי שוב קרוב יותר למיקרופון"; return; }
+    const k = items[cur].k;
+    recs[k] = wav; dbPut(k, wav);
+    renderRec(); $("#status").textContent = "✓ נשמר! מקשיבים...";
+    play(k);
+  } catch (e) { $("#status").textContent = "⚠️ משהו השתבש בעיבוד. נסי שוב"; }
+}
+$("#recBtn").onclick = () => { if (starting) return; if (recording) stopRec(); else startRec(); };
+document.addEventListener("keydown", e => {
+  if ($("#t-rec").classList.contains("hidden") || /input|textarea/i.test(document.activeElement.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); $("#recBtn").click(); }
+  else if (e.key === "ArrowLeft") $("#nextBtn").click();
+  else if (e.key === "ArrowRight") $("#prevBtn").click();
+  else if (e.key === "Enter") $("#playBtn").click();
+});
+/* trim silence, normalize, resample to 22050 Hz mono, encode WAV */
+async function processToWav(buf) {
+  const ch = buf.numberOfChannels, len = buf.length;
+  const mono = new Float32Array(len);
+  for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) mono[i] += d[i] / ch; }
+  let peak = 0; for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(mono[i]));
+  if (peak < 0.01) return null;
+  const sr = buf.sampleRate, win = Math.floor(sr * 0.02), thr = peak * 0.08;
+  const rms = i => { let s = 0; for (let j = i; j < Math.min(i + win, len); j++) s += mono[j] * mono[j]; return Math.sqrt(s / win); };
+  let start = 0, end = len;
+  for (let i = 0; i < len; i += win) if (rms(i) > thr) { start = i; break; }
+  for (let i = len - win; i > 0; i -= win) if (rms(i) > thr) { end = i + win; break; }
+  start = Math.max(0, start - Math.floor(sr * 0.12)); end = Math.min(len, end + Math.floor(sr * 0.2));
+  if (end <= start) return null;
+  const seg = mono.slice(start, end), g = 0.9 / peak;
+  const fade = Math.floor(sr * 0.01);
+  for (let i = 0; i < seg.length; i++) {
+    let f = 1; if (i < fade) f = i / fade; else if (i > seg.length - fade) f = (seg.length - i) / fade;
+    seg[i] *= g * f;
+  }
+  const outRate = 22050;
+  const off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(seg.length * outRate / sr), outRate);
+  const b = off.createBuffer(1, seg.length, sr); b.copyToChannel ? b.copyToChannel(seg, 0) : b.getChannelData(0).set(seg);
+  const s = off.createBufferSource(); s.buffer = b; s.connect(off.destination); s.start();
+  const out = await off.startRendering();
+  return encodeWav(out.getChannelData(0), outRate);
+}
+function encodeWav(data, rate) {
+  const n = data.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, data[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  return new Blob([ab], { type: "audio/wav" });
+}
+
+/* ---------- zip (no compression) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) { // files: [{name, data:Uint8Array}]
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+        date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+    ch.setUint16(28, name.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+    ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]), { type: "application/zip" });
+}
+/* ---------- ElevenLabs ---------- */
+const XI_KEY = "wordQuest_xi", SAYAS_KEY = "wordQuest_sayAs";
+let xi = {}; try { xi = JSON.parse(localStorage.getItem(XI_KEY)) || {}; } catch (e) {}
+let sayAs = {}; try { sayAs = JSON.parse(localStorage.getItem(SAYAS_KEY)) || {}; } catch (e) {}
+function saveXi() { try { localStorage.setItem(XI_KEY, JSON.stringify(xi)); } catch (e) {} }
+$("#xiKey").value = xi.key || "";
+if (xi.model) $("#xiModel").value = xi.model;
+if (xi.key) { $("#aiBox").open = false; }
+if (xi.voices) fillVoices(xi.voices);
+$("#xiModel").onchange = () => { xi.model = $("#xiModel").value; saveXi(); };
+$("#xiVoice").onchange = () => { xi.voice = $("#xiVoice").value; saveXi(); };
+$("#sayAs").onchange = () => { const k = items[cur].k, v = $("#sayAs").value.trim(); if (v) sayAs[k] = v; else delete sayAs[k]; try { localStorage.setItem(SAYAS_KEY, JSON.stringify(sayAs)); } catch (e) {} };
+function fillVoices(vs) {
+  const lab = v => { const l = v.labels || {}; return [l.gender === "female" ? "👩" : l.gender === "male" ? "👨" : "", v.name, [l.age, l.accent, l.description].filter(Boolean).join(", ")].filter(Boolean).join(" "); };
+  vs = vs.slice().sort((a, b) => ((b.labels || {}).gender === "female") - ((a.labels || {}).gender === "female"));
+  $("#xiVoice").innerHTML = vs.map(v => `<option value="${esc(v.voice_id)}" ${v.voice_id === xi.voice ? "selected" : ""}>${esc(lab(v))}</option>`).join("");
+  if (!xi.voice && vs[0]) { xi.voice = vs[0].voice_id; saveXi(); }
+}
+$("#xiLoad").onclick = async () => {
+  xi.key = $("#xiKey").value.trim(); saveXi();
+  if (!xi.key) { $("#xiStatus").textContent = "צריך להדביק מפתח API"; return; }
+  $("#xiStatus").textContent = "⏳ מתחבר...";
+  try {
+    const r = await fetch("https://api.elevenlabs.io/v1/voices", { headers: { "xi-api-key": xi.key } });
+    if (r.status === 401) throw new Error("המפתח לא תקין. בדקי שהעתקת אותו במלואו.");
+    if (!r.ok) throw new Error("שגיאה " + r.status);
+    const j = await r.json();
+    xi.voices = (j.voices || []).map(v => ({ voice_id: v.voice_id, name: v.name, labels: v.labels || {} })); saveXi();
+    fillVoices(xi.voices);
+    $("#xiStatus").textContent = "✓ מחובר! נמצאו " + xi.voices.length + " קולות. בחרי קול ולחצי \"ניסיון\".";
+  } catch (e) { $("#xiStatus").textContent = "⚠️ " + (e.message === "Failed to fetch" ? "לא הצלחתי להתחבר ל-ElevenLabs. בדקי אינטרנט, או השתמשי בייבוא קבצים." : e.message); }
+};
+async function xiGenerate(it) {
+  if (!xi.key || !xi.voice) throw new Error("קודם מתחברים ובוחרים קול");
+  let text = sayAs[it.k] || it.t;
+  if (!/[.!?]$/.test(text)) text += ".";
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(xi.voice)}?output_format=mp3_44100_128`, {
+    method: "POST", headers: { "xi-api-key": xi.key, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+    body: JSON.stringify({ text, model_id: $("#xiModel").value, language_code: "he" })
+  });
+  if (!r.ok) {
+    let msg = "שגיאה " + r.status;
+    try { const j = await r.json(); const d = j.detail; msg += ": " + (typeof d === "string" ? d : (d && (d.message || d.status)) || JSON.stringify(j)); } catch (e) {}
+    if (r.status === 401) msg = "המפתח לא תקין או שאין לו הרשאה להקראה (Text to Speech).";
+    if (r.status === 402 || /quota|credit/i.test(msg)) msg = "נגמרו הקרדיטים בחשבון ElevenLabs.";
+    throw new Error(msg);
+  }
+  const wav = await processToWav(await decode(await r.arrayBuffer()));
+  if (!wav) throw new Error("התקבל קובץ שקט");
+  recs[it.k] = wav; dbPut(it.k, wav);
+}
+let xiStopFlag = false;
+$("#xiOne").onclick = $("#xiThis").onclick = async () => {
+  const it = items[cur]; if (!it) return;
+  const st = $("#xiStatus"), s2 = $("#status");
+  st.textContent = s2.textContent = "⏳ יוצר את \"" + it.t + "\"...";
+  try { await xiGenerate(it); renderRec(); st.textContent = s2.textContent = "✓ נוצר. מקשיבים..."; play(it.k); }
+  catch (e) { st.textContent = s2.textContent = "⚠️ " + e.message; $("#aiBox").open = true; }
+};
+$("#xiStop").onclick = () => { xiStopFlag = true; };
+$("#xiAll").onclick = async () => {
+  const all = allItems();
+  if (!confirm(`ליצור קול חדש ל-${all.length} מילים ומשפטים?\nזה יחליף את כל ההקלטות הקיימות (כולל אלה שכבר באתר), אחרי שתעלי את העדכון.`)) return;
+  xiStopFlag = false; $("#xiStop").classList.remove("hidden"); $("#xiAll").disabled = true;
+  const st = $("#xiStatus"); let ok = 0, fail = [];
+  for (let i = 0; i < all.length; i++) {
+    if (xiStopFlag) break;
+    st.textContent = `⏳ יוצר ${i + 1}/${all.length}: ${all[i].t}`;
+    try { await xiGenerate(all[i]); ok++; }
+    catch (e) {
+      fail.push(all[i].t);
+      if (/מפתח|קרדיטים|קודם/.test(e.message)) { st.textContent = "⚠️ " + e.message; break; }
+    }
+    if (i % 5 === 4) renderRec();
+  }
+  $("#xiStop").classList.add("hidden"); $("#xiAll").disabled = false;
+  renderRec();
+  if (!/⚠️/.test(st.textContent)) st.innerHTML = `✓ נוצרו ${ok} קבצים.` + (fail.length ? ` לא הצליחו: ${fail.map(esc).join(", ")} (אפשר לנסות אותם שוב אחד-אחד עם 🤖).` : "") + ` עכשיו כדאי לעבור על כמה מילים ולשמוע, ואז ל-<b>"3. עדכון האתר"</b>.`;
+};
+
+/* ---------- import audio files ---------- */
+async function importFile(file, it) {
+  const wav = await processToWav(await decode(await file.arrayBuffer()));
+  if (!wav) throw new Error("הקובץ שקט");
+  recs[it.k] = wav; dbPut(it.k, wav);
+}
+$("#impFiles").onchange = async e => {
+  const files = [...e.target.files], st = $("#impStatus"), all = allItems();
+  let ok = 0; const miss = [];
+  for (const f of files) {
+    const name = f.name.replace(/\.[^.]+$/, "");
+    const it = all.find(x => x.k === audioKey(name));
+    if (!it) { miss.push(f.name); continue; }
+    st.textContent = "⏳ מייבא " + f.name + "...";
+    try { await importFile(f, it); ok++; } catch (er) { miss.push(f.name); }
+  }
+  e.target.value = ""; renderRec();
+  st.innerHTML = `✓ יובאו ${ok} קבצים.` + (miss.length ? `<br>לא נמצאה מילה מתאימה ל: ${miss.map(esc).join(", ")}` : "");
+};
+$("#impThis").onclick = () => $("#impOne").click();
+$("#impOne").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const it = items[cur];
+  try { await importFile(f, it); renderRec(); $("#status").textContent = "✓ יובא. מקשיבים..."; play(it.k); }
+  catch (er) { $("#status").textContent = "⚠️ לא הצלחתי לקרוא את הקובץ"; }
+};
+
+/* ---------- publish: full site package ---------- */
+const STATIC_FILES = ["index.html", "record.html", "common.js", "sw.js", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+function wordsJsText() {
+  return "/* רשימות המילים של המשחק. הקובץ הזה נוצר אוטומטית בדף הניהול (record.html).\n   כל רשימה = פרק במפה, וכל 5 מילים = שלב אחד. */\nconst WORD_LISTS = [\n"
+    + lists.map(l => "  " + JSON.stringify(l)).join(",\n") + "\n];\n";
+}
+function renderPub() {
+  const all = allItems(), words = all.filter(x => x.cat !== "משפטי עידוד");
+  const missW = words.filter(x => !hasRec(x.k));
+  const nNew = all.filter(x => recs[x.k] && !siteRec.has(x.k)).length;
+  $("#pubSummary").innerHTML =
+    `📚 ${lists.length} רשימות, ${words.length} מילים, ${buildLevelsOf(lists)} שלבים.<br>` +
+    `🎙️ ${nNew ? nNew + " הקלטות חדשות ייכנסו לעדכון." : "אין הקלטות חדשות."}<br>` +
+    (missW.length ? `💡 ל-${missW.length} מילים אין הקלטה (יוקראו בקול של הטלפון): ${missW.slice(0, 12).map(x => esc(x.t)).join(", ")}${missW.length > 12 ? "..." : ""}` : "✓ לכל המילים יש הקלטה.");
+  renderBanner();
+}
+function buildLevelsOf(ls) { return ls.reduce((a, l) => a + Math.ceil(l.words.length / WORDS_PER_LEVEL), 0); }
+$("#dlBtn").onclick = async () => {
+  const st = $("#dlStatus"), btn = $("#dlBtn");
+  if (location.protocol === "file:") { alert("צריך לפתוח את דף הניהול מהכתובת של האתר (ולא מקובץ במחשב)."); return; }
+  btn.disabled = true;
+  try {
+    const enc = new TextEncoder(), files = [], root = "masa-hamilim/";
+    st.textContent = "⏳ אוסף את קבצי המשחק...";
+    for (const f of STATIC_FILES) {
+      const r = await fetch(f, { cache: "no-store" });
+      if (!r.ok) throw new Error("לא הצלחתי להוריד את " + f);
+      files.push({ name: root + f, data: new Uint8Array(await r.arrayBuffer()) });
+    }
+    files.push({ name: root + "words.js", data: enc.encode(wordsJsText()) });
+    const all = allItems(), included = [];
+    let n = 0;
+    for (const x of all) {
+      let data = null;
+      if (recs[x.k]) data = new Uint8Array(await recs[x.k].arrayBuffer());
+      else if (siteRec.has(x.k)) { const r = await fetch("audio/" + x.k + ".wav", { cache: "no-store" }); if (r.ok) data = new Uint8Array(await r.arrayBuffer()); }
+      if (data) { files.push({ name: root + "audio/" + x.k + ".wav", data }); included.push(x); }
+      st.textContent = "⏳ אוסף הקלטות... " + (++n) + "/" + all.length;
+    }
+    files.push({ name: root + "audio/list.json", data: enc.encode(JSON.stringify(included.map(x => x.k))) });
+    files.push({ name: root + "audio/names.txt", data: enc.encode(included.map(x => x.k + ".wav = " + x.t).join("\n")) });
+    const url = URL.createObjectURL(makeZip(files));
+    const a = document.createElement("a"); a.href = url; a.download = "masa-hamilim-update.zip"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    st.innerHTML = `✓ ירד הקובץ <b>masa-hamilim-update.zip</b> (${included.length} הקלטות). עכשיו מעלים אותו ל-Netlify לפי ההוראות למטה.`;
+  } catch (e) {
+    st.textContent = "⚠️ " + (e.message || "משהו השתבש") + ". נסי שוב, ובדקי שיש אינטרנט.";
+  } finally { btn.disabled = false; }
+};
+window.addEventListener("beforeunload", e => { if (recording) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- init ---------- */
+Promise.all([
+  fetch("audio/list.json", { cache: "no-store" }).then(r => r.ok ? r.json() : []).then(a => { siteRec = new Set(a); }).catch(() => {}),
+  openDB().then(dbLoadAll)
+]).then(() => {
+  renderLists();
+  if (location.hash === "#rec") showTab("rec");
+});
+</script>
+</body>
+</html>
