@@ -81,7 +81,7 @@ a.back{color:#fff;text-align:center;font-size:16px}
   <!-- lists -->
   <div class="box" id="t-lists">
     <h2>📚 רשימות המילים</h2>
-    <div class="small">כל רשימה היא פרק במפה, וכל 5 מילים הן שלב. כשמוסיפים רשימה חדשה, ההתקדמות ברשימות הקודמות נשמרת, והשלב הראשון שלה נפתח מיד.</div>
+    <div class="small">כל רשימה היא פרק במפה, וכל 3 מילים הן שלב (בועה). כשמוסיפים רשימה חדשה, ההתקדמות ברשימות הקודמות נשמרת, והשלב הראשון שלה נפתח מיד.</div>
     <div class="row" style="margin:12px 0"><button class="btn go big" id="addList">➕ רשימה חדשה</button></div>
     <div id="formSlot"></div>
     <div id="listsBox"></div>
@@ -565,7 +565,7 @@ $("#impOne").onchange = async e => {
 /* ---------- publish: full site package ---------- */
 const STATIC_FILES = ["index.html", "record.html", "common.js", "sw.js", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 function wordsJsText() {
-  return "/* רשימות המילים של המשחק. הקובץ הזה נוצר אוטומטית בדף הניהול (record.html).\n   כל רשימה = פרק במפה, וכל 5 מילים = שלב אחד. */\nconst WORD_LISTS = [\n"
+  return "/* רשימות המילים של המשחק. הקובץ הזה נוצר אוטומטית בדף הניהול (record.html).\n   כל רשימה = פרק במפה, וכל 3 מילים = שלב אחד. */\nconst WORD_LISTS = [\n"
     + lists.map(l => "  " + JSON.stringify(l)).join(",\n") + "\n];\n";
 }
 function renderPub() {

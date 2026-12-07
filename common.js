@@ -15,14 +15,23 @@ function allPhrases() {
   return PHRASES.praise.concat([PHRASES.streak, PHRASES.tryAgain, PHRASES.phase1, PHRASES.phase2, PHRASES.phase3,
     PHRASES.res3, PHRASES.res2, PHRASES.res1, PHRASES.res0]);
 }
-const WORDS_PER_LEVEL = 5;
+const WORDS_PER_LEVEL = 3;   // מספר המילים בכל בועה (שלב)
 function allWords() { const a = []; WORD_LISTS.forEach(l => l.words.forEach(w => { if (!a.includes(w)) a.push(w); })); return a; }
-/* כל רשימה מתחלקת לשלבים של 5 מילים. לכל שלב יש מזהה קבוע, כדי שההתקדמות תישמר גם כשמוסיפים רשימות */
+/* כל רשימה מתחלקת לשלבים של 3 מילים. לכל שלב יש מזהה קבוע, כדי שההתקדמות תישמר גם כשמוסיפים רשימות */
+/* גדלי השלבים: 3 מילים, בלי שלב של מילה אחת בודדת (למשל 10 מילים = 3,3,2,2) */
+function levelSizes(n) {
+  const P = WORDS_PER_LEVEL, q = Math.floor(n / P), r = n % P, out = [];
+  if (r === 1 && q >= 1 && P === 3) { for (let i = 0; i < q - 1; i++) out.push(P); out.push(2, 2); }
+  else { for (let i = 0; i < q; i++) out.push(P); if (r) out.push(r); }
+  return out;
+}
 function buildLevels() {
   const L = [];
   WORD_LISTS.forEach((lst, li) => {
-    for (let k = 0; k * WORDS_PER_LEVEL < lst.words.length; k++)
-      L.push({ id: lst.id + "-" + k, list: li, k, words: lst.words.slice(k * WORDS_PER_LEVEL, (k + 1) * WORDS_PER_LEVEL) });
+    levelSizes(lst.words.length).reduce((from, size, k) => {
+      L.push({ id: lst.id + "." + k, list: li, k, from, words: lst.words.slice(from, from + size) });
+      return from + size;
+    }, 0);
   });
   return L;
 }

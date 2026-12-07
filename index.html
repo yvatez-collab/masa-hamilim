@@ -141,6 +141,20 @@ svg.path path{fill:none;stroke:#7CFF6B;stroke-width:9;stroke-dasharray:1 20;stro
 .floater{position:fixed;z-index:96;font-weight:700;font-size:26px;color:#fff;text-shadow:0 2px 0 #24184f,0 0 10px #4FD1FF;animation:floatup 1.1s forwards;pointer-events:none}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#24184f;color:#fff;border:2px solid #7CFF6B;padding:12px 20px;border-radius:16px;z-index:120;font-size:17px;max-width:90%;text-align:center}
 
+/* balloons bonus */
+#balloonScreen{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 110%,#5b3fd6 0%,#2a1d6b 55%,#1b1340 100%);overflow:hidden;touch-action:none}
+.bhead{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;z-index:3;color:#fff}
+.btitle{font-size:22px;font-weight:700;color:#7CFF6B;text-shadow:0 0 12px rgba(124,255,107,.5)}
+.bcount{font-size:22px;font-weight:700;background:#2b1f6e;border:2px solid #4FD1FF;border-radius:999px;padding:4px 14px}
+#sky{position:absolute;inset:0}
+.balloon{position:absolute;top:0;left:0;width:84px;height:126px;cursor:pointer;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.balloon svg{width:100%;height:100%;pointer-events:none}
+.bletter{position:fixed;z-index:97;font-size:72px;font-weight:700;color:#fff;pointer-events:none;text-shadow:0 0 18px rgba(255,255,255,.8),0 4px 0 rgba(0,0,0,.3);animation:flyletter 1s ease-out forwards}
+@keyframes flyletter{0%{transform:translate(-50%,-50%) scale(.4) rotate(0)}40%{transform:translate(-50%,-110%) scale(1.3) rotate(-12deg);opacity:1}100%{transform:translate(-50%,-220%) scale(1) rotate(10deg);opacity:0}}
+.bskip{position:absolute;top:66px;left:12px;z-index:3;background:rgba(255,255,255,.15);color:#fff;box-shadow:none;font-size:17px}
+#bEnd{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center}
+.bendcard{background:#fff;border-radius:26px;padding:24px 22px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;animation:popin .4s;box-shadow:0 10px 0 rgba(10,6,30,.6)}
+
 /* install */
 .installbox{max-width:440px;margin:14px auto 0;background:#fff;border-radius:20px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 rgba(10,6,30,.6);position:relative;width:calc(100% - 24px)}
 .installbox img{width:52px;height:52px;border-radius:12px}
@@ -235,6 +249,13 @@ svg.path path{fill:none;stroke:#7CFF6B;stroke-width:9;stroke-dasharray:1 20;stro
   </div>
 </div>
 
+<section id="balloonScreen" class="hidden">
+  <div class="bhead"><div class="btitle">🎈 בונוס! פוצצי את הבלונים</div><div class="bcount">💥 <span id="bPopped">0</span></div></div>
+  <div id="sky"></div>
+  <div id="bEnd" class="hidden"><div class="bendcard"><div class="intro-title" id="bEndTitle"></div><button class="btn big go" id="bEndBtn">🗺️ למפה</button></div></div>
+  <button class="btn bskip" id="bSkip">דלגי ⬅</button>
+</section>
+
 <div id="iosHelp" class="modal hidden">
   <div class="panel">
     <h2>📲 התקנה באייפון / אייפד</h2>
@@ -267,10 +288,26 @@ function load() {
   if (!s.progress || typeof s.progress !== "object") s.progress = {};
   if (typeof s.diamonds !== "number") s.diamonds = 0;
   // מעבר מהגרסה הקודמת, שבה ההתקדמות נשמרה לפי מספר השלב: מעבירים כל שלב למזהה הקבוע שלו
+  // רשימת השלבים הישנה (5 מילים לשלב), לצורך העברת התקדמות מגרסאות קודמות
+  const old5 = []; WORD_LISTS.forEach(l => { for (let k = 0; k * 5 < l.words.length; k++) old5.push({ id: l.id + "-" + k }); });
   if (!s.v2) {
-    const L = buildLevels(), np = {};
+    const L = old5, np = {};
     Object.keys(s.progress).forEach(k => { if (/^\d+$/.test(k) && L[+k]) np[L[+k].id] = s.progress[k]; else if (!/^\d+$/.test(k)) np[k] = s.progress[k]; });
     s.progress = np; s.v2 = true; delete s.words; delete s.custom;
+  }
+  // מעבר ל-3 מילים בבועה: שלב חדש מקבל את הכוכבים של השלב הישן שהכיל את כל המילים שלו
+  if (!s.v3) {
+    const np = {};
+    Object.keys(s.progress).forEach(key => {
+      const m = key.match(/^(.+)-(\d+)$/);
+      if (!m) { np[key] = s.progress[key]; return; }
+      const lst = WORD_LISTS.find(l => l.id === m[1]); if (!lst) return;
+      const a = +m[2] * 5, b = Math.min(a + 5, lst.words.length);
+      buildLevels().filter(lv => WORD_LISTS[lv.list] === lst).forEach(lv => {
+        if (lv.from >= a && lv.from + lv.words.length <= b) np[lv.id] = s.progress[key];
+      });
+    });
+    s.progress = np; s.v3 = true;
   }
   if (typeof s.rate !== "number") s.rate = 0.85;
   if (typeof s.pitch !== "number") s.pitch = 1.2;   // קצת גבוה = נשמע צעיר יותר
@@ -419,6 +456,7 @@ function sfx(k) {
     if (k === "wrong") { tone(330, 0, 0.2, "sine", 0.15); tone(262, 0.15, 0.3, "sine", 0.15); }
     if (k === "boom") { noise(0.65, 0.5, 0.3); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.7 + i * 0.07, 0.35, "triangle", 0.16)); }
     if (k === "win") { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.15, 0.4, "triangle", 0.18)); tone(1319, 0.65, 0.8, "triangle", 0.18); }
+    if (k === "pop") { noise(0, 0.08, 0.4); tone(1400, 0, 0.05, "triangle", 0.12); tone(700, 0.03, 0.08, "sine", 0.1); }
     if (k === "gem") { tone(1568, 0, 0.1, "sine", 0.1); tone(2093, 0.07, 0.15, "sine", 0.1); }
   } catch (e) {}
 }
@@ -608,7 +646,7 @@ function renderMap() {
     map.insertAdjacentHTML("beforeend", `<div class="lhead" style="top:${h.y}px"><b>${esc(lst.title)}</b>${lst.date ? `<span>${esc(lst.date)}</span>` : ""}<em>${done === lv.length ? "✓ הכל שוחרר" : "שוחררו " + done + "/" + lv.length}</em></div>`);
   });
   const currentOfList = {};
-  let scrollEl = null, elDone = null, elNext = null;
+  let elDone = null, elNext = null; const els = [];
   L.forEach((lv, i) => {
     const p = pts[i], pr = state.progress[lv.id], unlocked = isUnlocked(i), passed = pr && pr.stars >= 1;
     let isCur = unlocked && !passed && currentOfList[lv.list] === undefined;
@@ -623,7 +661,7 @@ function renderMap() {
     b.setAttribute("aria-label", WORD_LISTS[lv.list].title + " שלב " + (lv.k + 1));
     b.onclick = () => { if (isUnlocked(i)) { sfx("tap"); startLevel(i); } else toast(monsterOf(i).name + " ישן בבועה 😴 קודם צריך לעבור את השלב הקודם"); };
     map.appendChild(b);
-    if (isCur) scrollEl = b;
+    els.push(b);
     if (anim && i === anim.done) elDone = b;
     if (anim && i === anim.next) elNext = b;
     const dx = p.x < W / 2 ? W * 0.85 : W * 0.13;
@@ -631,7 +669,20 @@ function renderMap() {
   });
   map.insertAdjacentHTML("beforeend", `<div class="trophy" style="left:${endPt.x}px;top:${endPt.y + 20}px">🏆</div>`);
   if (anim && elDone) playMapAnim(anim, elDone, elNext);
-  else if (scrollEl) setTimeout(() => scrollEl.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+  else {
+    // פותחים את המפה איפה שהיא נמצאת: השלב הפתוח ברשימה שבה שיחקה לאחרונה. במשחק חדש: תחילת המסלול
+    let target = null;
+    if (typeof state.lastLevel === "number" && LEVELS[state.lastLevel]) {
+      const li = LEVELS[state.lastLevel].list;
+      let ci = currentOfList[li];
+      if (ci === undefined) {
+        const later = Object.keys(currentOfList).map(Number).filter(l => l > li).sort((a, b) => a - b)[0];
+        ci = later !== undefined ? currentOfList[later] : state.lastLevel;
+      }
+      target = els[ci];
+    }
+    setTimeout(() => { if (target) target.scrollIntoView({ behavior: "smooth", block: "center" }); else window.scrollTo({ top: 0 }); }, 150);
+  }
 }
 async function playMapAnim(a, elDone, elNext) {
   mapBusy = true;
@@ -680,6 +731,7 @@ function curWord() { return G.words[G.order[G.idx]]; }
 
 function startLevel(i) {
   const lv = levels()[i], words = lv.words;
+  state.lastLevel = i; save();
   G = { lvl: i, lid: lv.id, words, phase: 1, idx: 0, order: words.map((_, k) => k), score: 0, total: words.length * 2,
         streak: 0, attempt: 1, earned: 0, results: { 1: [], 2: [], 3: [] }, busy: false, micBlocked: false };
   $("#lvlTitle").textContent = WORD_LISTS[lv.list].title + " · שלב " + (lv.k + 1);
@@ -906,10 +958,82 @@ function good() {
   nextWord(delay);
 }
 
+/* ---------- balloons bonus (משחק קליל בין בועה לבועה) ---------- */
+let B = null;
+function balloonSVG(c, L, gold) {
+  return `<svg viewBox="0 0 80 120"><path d="M40 92 Q35 102 42 110 Q47 116 40 120" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/>
+    <ellipse cx="40" cy="44" rx="32" ry="40" fill="${c}"/><ellipse cx="27" cy="27" rx="8" ry="13" fill="#fff" opacity=".35"/>
+    <path d="M34 83 L46 83 L40 92Z" fill="${c}"/>
+    <text x="40" y="57" text-anchor="middle" font-size="38" font-weight="700" fill="#fff" stroke="rgba(20,10,50,.45)" stroke-width="3" paint-order="stroke" font-family="Fredoka, Arial">${L}</text>
+    ${gold ? `<text x="58" y="18" font-size="18">⭐</text>` : ""}</svg>`;
+}
+function startBalloons(words, done) {
+  const letters = [...new Set(words.join("").replace(/[^\u05D0-\u05EA]/g, ""))];
+  B = { done, popped: 0, spawned: 0, total: 12, alive: [], raf: 0, next: 0, letters: letters.length ? letters : ["א", "ב", "ג"] };
+  $("#bPopped").textContent = "0"; $("#sky").innerHTML = ""; $("#bEnd").classList.add("hidden"); $("#bSkip").classList.remove("hidden");
+  $("#balloonScreen").classList.remove("hidden");
+  B.raf = requestAnimationFrame(bLoop);
+}
+function spawnBalloon() {
+  const sky = $("#sky"), W = sky.clientWidth, H = sky.clientHeight;
+  const gold = Math.random() < 0.15, c = gold ? "#FFD93D" : COLORS[Math.floor(Math.random() * 6)];
+  const L = B.letters[Math.floor(Math.random() * B.letters.length)];
+  const el = document.createElement("div"); el.className = "balloon"; el.innerHTML = balloonSVG(c, L, gold);
+  const b = { el, x: 10 + Math.random() * Math.max(10, W - 104), y: H + 10, vy: (1.4 + Math.random() * 1.1) * Math.max(0.8, H / 800), phase: Math.random() * 6, L, gold, c };
+  el.style.left = b.x + "px";
+  el.addEventListener("pointerdown", e => { e.preventDefault(); popBalloon(b); });
+  sky.appendChild(el); B.alive.push(b); B.spawned++;
+}
+function bLoop(t) {
+  if (!B) return;
+  if (B.spawned < B.total && t > B.next) { spawnBalloon(); B.next = t + 700 + Math.random() * 500; }
+  B.alive = B.alive.filter(b => {
+    if (b.popped) return false;
+    b.y -= b.vy; b.phase += 0.035;
+    b.el.style.transform = `translate(${Math.sin(b.phase) * 16}px, ${b.y}px) rotate(${Math.sin(b.phase) * 6}deg)`;
+    if (b.y < -140) { b.el.remove(); return false; }
+    return true;
+  });
+  if (B.spawned >= B.total && !B.alive.length) return endBalloons();
+  B.raf = requestAnimationFrame(bLoop);
+}
+function popBalloon(b) {
+  if (!B || b.popped) return;
+  b.popped = true;
+  const [x, y] = centerOf(b.el);
+  b.el.remove();
+  sfx("pop");
+  burst(x, y - 20, b.gold ? 60 : 30, b.gold ? 11 : 8, [b.c, "#ffffff", "#FFD93D"]);
+  const f = document.createElement("div"); f.className = "bletter"; f.textContent = b.L;
+  f.style.left = x + "px"; f.style.top = (y - 20) + "px"; f.style.color = b.gold ? "#FFD93D" : "#fff";
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
+  B.popped++; $("#bPopped").textContent = B.popped;
+  state.diamonds += b.gold ? 5 : 1; save(); updateDiamonds();
+}
+function endBalloons() {
+  if (!B) return;
+  cancelAnimationFrame(B.raf);
+  $("#bSkip").classList.add("hidden");
+  $("#bEndTitle").textContent = B.popped ? `🎉 פוצצת ${B.popped} בלונים!` : "🎈 ביי בלונים!";
+  if (B.popped) { sfx("win"); confetti(); }
+  $("#bEnd").classList.remove("hidden");
+}
+function closeBalloons() {
+  if (!B) return;
+  cancelAnimationFrame(B.raf);
+  const done = B.done; B = null;
+  $("#sky").innerHTML = ""; $("#balloonScreen").classList.add("hidden");
+  done && done();
+}
+$("#bSkip").onclick = () => { sfx("tap"); closeBalloons(); };
+$("#bEndBtn").onclick = () => { sfx("tap"); closeBalloons(); };
+
 /* finish level */
 function finish() {
   const pct = Math.round(G.score / G.total * 100);
-  const stars = pct >= THREE ? 3 : pct >= TWO ? 2 : pct >= PASS ? 1 : 0;
+  // כוכבים לפי מספר הטעויות: 0 = שלושה, 1 = שניים, עד שליש מהניסיונות = אחד (מעבר לשלב הבא)
+  const mistakes = Math.max(0, G.total - G.score), maxM = Math.floor(G.total / 3);
+  const stars = mistakes === 0 ? 3 : (mistakes === 1 && maxM >= 1) ? 2 : mistakes <= maxM ? 1 : 0;
   const prev = state.progress[G.lid] || { stars: 0, best: 0 };
   const newly = !(prev.stars >= 1) && stars >= 1;
   const nx = LEVELS[G.lvl + 1];
@@ -921,7 +1045,7 @@ function finish() {
     3: "מושלם! שליטה מלאה! 🏆",
     2: "מצוין! עוד קצת ותגיעי ל-3 כוכבים ✨",
     1: "עברת את השלב! 🎉 רוצה לנסות להשיג עוד כוכבים?",
-    0: "כמעט! כדי לעבור צריך 70%. ננסה שוב? 💪"
+    0: "כמעט! ננסה שוב? 💪"
   };
   show("result");
   const M = monsterOf(G.lvl);
@@ -929,13 +1053,13 @@ function finish() {
     <div class="free" id="free"><div class="fm" id="fm">${monsterSVG(G.lvl, stars ? "idle" : "sad")}</div><div class="bubble" id="rbub"></div></div>
     <div class="intro-title">${stars ? "שחררת את " + M.name + "! 🎉" : M.name + " עדיין בבועה..."}</div>
     <div class="rstars">${[1, 2, 3].map(k => `<span class="${k <= stars ? "on" : ""}" style="animation-delay:${0.2 + k * 0.35}s">★</span>`).join("")}</div>
-    <div class="pct">${pct}%</div>
+    <div class="pct">${G.score}/${G.total} ✓</div>
     <div class="hint">${msgs[stars]}</div>
     <div class="hint small" id="gemsLine"></div>
-    <div class="thresholds">⭐ = 70% (מעבר לשלב הבא) &nbsp;|&nbsp; ⭐⭐ = 85% &nbsp;|&nbsp; ⭐⭐⭐ = 100%</div>
+    <div class="thresholds">⭐⭐⭐ = בלי טעויות &nbsp;|&nbsp; ⭐⭐ = טעות אחת${maxM >= 2 ? ` &nbsp;|&nbsp; ⭐ = עד ${maxM} טעויות` : ""}</div>
     <div class="row">
       ${stars
-        ? `<button class="btn big go" id="rMap">🗺️ המשך במפה</button><button class="btn" id="rAgain">🔁 שוב</button>`
+        ? `<button class="btn big go" id="rMap">🎈 המשך</button><button class="btn" id="rAgain">🔁 שוב</button>`
         : `<button class="btn big go" id="rAgain">🔁 ננסה שוב</button><button class="btn" id="rMap">🗺️ למפה</button>`}
     </div>`;
   const bonus = stars * 20;
@@ -951,7 +1075,11 @@ function finish() {
     const gl = $("#gemsLine"); if (gl) gl.textContent = "הרווחת בשלב הזה: " + G.earned + " 💎";
   }, 600);
   $("#rAgain").onclick = () => { sfx("tap"); startLevel(G.lvl); };
-  $("#rMap").onclick = () => { sfx("tap"); mapAnim = anim; show("map"); };
+  $("#rMap").onclick = () => {
+    sfx("tap");
+    if (stars) startBalloons(G.words, () => { mapAnim = anim; show("map"); });
+    else show("map");
+  };
 }
 
 $("#backBtn").onclick = () => {
