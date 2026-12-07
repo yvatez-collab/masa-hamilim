@@ -1160,7 +1160,13 @@ $("#installBtn").onclick = async () => {
 };
 $("#installClose").onclick = () => { $("#installBox").classList.add("hidden"); try { sessionStorage.setItem("hideInstall", "1"); } catch (e) {} };
 $("#iosClose").onclick = () => $("#iosHelp").classList.add("hidden");
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+  // כשמגיעה גרסה חדשה של המשחק, טוענים אותה פעם אחת אוטומטית
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded && !G) { reloaded = true; location.reload(); } });
+}
 showInstall();
 
 /* ---------- init ---------- */
